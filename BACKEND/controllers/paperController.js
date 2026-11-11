@@ -1,6 +1,8 @@
 const Paper = require('../models/Paper');
 const User = require('../models/User');
+const Question = require('../models/Question');
 const { cloudinary } = require('../config/cloudinary');
+const { invalidateApprovedCache } = require('../services/retrievalService');
 
 // 1. Admin uploads a new paper
 exports.uploadPaper = async (req, res) => {
@@ -19,6 +21,7 @@ exports.uploadPaper = async (req, res) => {
             isVerified: true // Since only Admin uploads, we can set it to true immediately
         });
         await newPaper.save();
+        invalidateApprovedCache();
         res.status(201).json({ message: "Paper uploaded successfully" });
     } catch (err) {
         res.status(500).json({ error: err.message });
@@ -77,6 +80,7 @@ exports.verifyPaper = async (req, res) => {
         if (!paper) {
             return res.status(404).json({ message: "Paper not found" });
         }
+        invalidateApprovedCache();
         res.json({ message: "Paper verified and published!", paper });
     } catch (err) {
         res.status(500).json({ error: err.message });
@@ -134,10 +138,16 @@ exports.deletePaper = async (req, res) => {
 
         await Paper.findByIdAndDelete(req.params.id);
         
+        // Remove associated Question records for this paper
+        await Question.deleteMany({ paper: req.params.id });
+
         // Remove from all users' progress
         await User.updateMany({}, { $pull: { completedPapers: req.params.id } });
 
-        res.json({ message: "Paper deleted successfully" });
+        // Invalidate vector and approved caches
+        invalidateApprovedCache();
+
+        res.json({ message: "Paper and associated questions deleted successfully" });
     } catch (err) {
         res.status(500).json({ error: err.message });
     }
@@ -156,6 +166,55 @@ exports.getStats = async (req, res) => {
             const completedCount = user.completedPapers.length;
             res.json({ type: 'student', totalPapers, completedCount });
         }
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+};
+
+// 9. Get progress dashboard data (overall + subject-wise)
+exports.getProgressDashboard = async (req, res) => {
+    try {
+        const user = await User.findById(req.user.id);
+        const allPapers = await Paper.find({ isVerified: true });
+
+        // Build a Set of completed paper IDs for fast lookup
+        const completedSet = new Set(user.completedPapers.map(id => id.toString()));
+
+        const totalPapers = allPapers.length;
+        const completedPapers = allPapers.filter(p => completedSet.has(p._id.toString())).length;
+        const remainingPapers = totalPapers - completedPapers;
+        const overallPercentage = totalPapers > 0 ? Math.round((completedPapers / totalPapers) * 100) : 0;
+
+        // Group by subject
+        const subjectMap = {};
+        for (const paper of allPapers) {
+            const subj = paper.subject;
+            if (!subjectMap[subj]) {
+                subjectMap[subj] = { subject: subj, total: 0, completed: 0 };
+            }
+            subjectMap[subj].total++;
+            if (completedSet.has(paper._id.toString())) {
+                subjectMap[subj].completed++;
+            }
+        }
+
+        const subjects = Object.values(subjectMap)
+            .map(s => ({
+                ...s,
+                remaining: s.total - s.completed,
+                percentage: s.total > 0 ? Math.round((s.completed / s.total) * 100) : 0
+            }))
+            .sort((a, b) => b.percentage - a.percentage || a.subject.localeCompare(b.subject));
+
+        res.json({
+            overall: {
+                total: totalPapers,
+                completed: completedPapers,
+                remaining: remainingPapers,
+                percentage: overallPercentage
+            },
+            subjects
+        });
     } catch (err) {
         res.status(500).json({ error: err.message });
     }

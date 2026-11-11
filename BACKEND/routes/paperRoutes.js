@@ -12,7 +12,8 @@ const {
     getAllPapers,
     getMe,
     deletePaper,
-    getStats
+    getStats,
+    getProgressDashboard
 } = require('../controllers/paperController');
 
 const { storage } = require('../config/cloudinary');
@@ -34,6 +35,9 @@ router.get('/me', protect, authorize('student', 'admin'), getMe);
 
 // Get Stats
 router.get('/stats', protect, authorize('student', 'admin'), getStats);
+
+// Get Progress Dashboard (overall + subject-wise)
+router.get('/progress', protect, authorize('student', 'admin'), getProgressDashboard);
 
 // --- ADMIN ONLY ROUTES ---
 

@@ -1,0 +1,123 @@
+[
+  {
+    "id": 1,
+    "query": "explain deadlock conditions and prevention in OS",
+    "subject": "Operating Systems",
+    "expectedKeywords": ["deadlock", "mutual exclusion", "hold and wait", "circular wait"],
+    "sampleCandidates": [
+      { "id": "q101", "text": "What is Deadlock? Discuss the four necessary conditions for a deadlock to occur.", "topic": "Deadlock", "subject": "Operating Systems" },
+      { "id": "q102", "text": "Explain deadlock prevention and avoidance using Banker's Algorithm.", "topic": "Deadlock Avoidance", "subject": "Operating Systems" },
+      { "id": "q103", "text": "Explain process scheduling algorithms: FCFS, Round Robin and SJF.", "topic": "CPU Scheduling", "subject": "Operating Systems" },
+      { "id": "q104", "text": "What is virtual memory and paging in operating systems?", "topic": "Memory Management", "subject": "Operating Systems" }
+    ]
+  },
+  {
+    "id": 2,
+    "query": "normalization 2NF and 3NF database design",
+    "subject": "DBMS",
+    "expectedKeywords": ["normalization", "2NF", "3NF", "functional dependency"],
+    "sampleCandidates": [
+      { "id": "q201", "text": "Define Normalization. Explain 1NF, 2NF and 3NF with examples of functional dependencies.", "topic": "Normalization", "subject": "DBMS" },
+      { "id": "q202", "text": "What is BCNF? How does it differ from 3NF?", "topic": "BCNF", "subject": "DBMS" },
+      { "id": "q203", "text": "Explain ACID properties in database transactions.", "topic": "Transactions", "subject": "DBMS" },
+      { "id": "q204", "text": "What are relational algebra operations: select, project, cartesian product?", "topic": "Relational Algebra", "subject": "DBMS" }
+    ]
+  },
+  {
+    "id": 3,
+    "query": "DFA construction ending with 01",
+    "subject": "Theory of Computation",
+    "expectedKeywords": ["DFA", "automata", "states", "language"],
+    "sampleCandidates": [
+      { "id": "q301", "text": "Design a DFA that accepts all binary strings ending with 01.", "topic": "DFA", "subject": "Theory of Computation" },
+      { "id": "q302", "text": "Convert the following NFA with epsilon transitions into an equivalent DFA.", "topic": "NFA to DFA", "subject": "Theory of Computation" },
+      { "id": "q303", "text": "State and prove the Pumping Lemma for regular languages.", "topic": "Pumping Lemma", "subject": "Theory of Computation" },
+      { "id": "q304", "text": "Explain Chomsky Normal Form (CNF) for Context Free Grammars.", "topic": "Grammar", "subject": "Theory of Computation" }
+    ]
+  },
+  {
+    "id": 4,
+    "query": "Dijkstra algorithm shortest path graph",
+    "subject": "Algorithm Design and Analysis",
+    "expectedKeywords": ["Dijkstra", "shortest path", "graph", "greedy"],
+    "sampleCandidates": [
+      { "id": "q401", "text": "Explain Dijkstra's shortest path algorithm with time complexity and trace an example.", "topic": "Graph Algorithms", "subject": "Algorithm Design and Analysis" },
+      { "id": "q402", "text": "Explain Bellman-Ford algorithm and negative cycle detection.", "topic": "Shortest Path", "subject": "Algorithm Design and Analysis" },
+      { "id": "q403", "text": "Solve 0/1 Knapsack problem using dynamic programming.", "topic": "Dynamic Programming", "subject": "Algorithm Design and Analysis" },
+      { "id": "q404", "text": "Explain quicksort best and worst case time complexity using Master Theorem.", "topic": "Divide and Conquer", "subject": "Algorithm Design and Analysis" }
+    ]
+  },
+  {
+    "id": 5,
+    "query": "TCP vs UDP differences and 3-way handshake",
+    "subject": "Computer Networks",
+    "expectedKeywords": ["TCP", "UDP", "handshake", "transport layer"],
+    "sampleCandidates": [
+      { "id": "q501", "text": "Differentiate between TCP and UDP protocols. Explain TCP 3-way handshake connection establishment.", "topic": "Transport Layer", "subject": "Computer Networks" },
+      { "id": "q502", "text": "Explain OSI reference model layers and functions of each layer.", "topic": "OSI Model", "subject": "Computer Networks" },
+      { "id": "q503", "text": "What is Subnetting? Calculate subnet mask and network address for given IP.", "topic": "IP Addressing", "subject": "Computer Networks" },
+      { "id": "q504", "text": "Explain CSMA/CD protocol in Ethernet networks.", "topic": "Data Link Layer", "subject": "Computer Networks" }
+    ]
+  },
+  {
+    "id": 6,
+    "query": "binary search tree insertion deletion AVL tree",
+    "subject": "Data Structures",
+    "expectedKeywords": ["binary search tree", "BST", "AVL", "rotation"],
+    "sampleCandidates": [
+      { "id": "q601", "text": "Explain insertion and deletion operations in a Binary Search Tree (BST) with an example.", "topic": "Trees", "subject": "Data Structures" },
+      { "id": "q602", "text": "What is an AVL tree? Explain LL, RR, LR, and RL rotations for balance restoration.", "topic": "AVL Trees", "subject": "Data Structures" },
+      { "id": "q603", "text": "Implement circular queue using arrays and write enqueue/dequeue algorithms.", "topic": "Queues", "subject": "Data Structures" },
+      { "id": "q604", "text": "Explain infix to postfix conversion using stacks.", "topic": "Stacks", "subject": "Data Structures" }
+    ]
+  },
+  {
+    "id": 7,
+    "query": "polymorphism inheritance OOP C++ Java",
+    "subject": "Object Oriented Programming",
+    "expectedKeywords": ["polymorphism", "inheritance", "virtual function", "overriding"],
+    "sampleCandidates": [
+      { "id": "q701", "text": "What is Polymorphism? Differentiate between compile-time and run-time polymorphism with code.", "topic": "Polymorphism", "subject": "Object Oriented Programming" },
+      { "id": "q702", "text": "Explain multiple inheritance and the Diamond Problem in C++.", "topic": "Inheritance", "subject": "Object Oriented Programming" },
+      { "id": "q703", "text": "What are pure virtual functions and abstract classes?", "topic": "Abstraction", "subject": "Object Oriented Programming" },
+      { "id": "q704", "text": "Explain exception handling mechanism using try, catch, and throw.", "topic": "Exception Handling", "subject": "Object Oriented Programming" }
+    ]
+  },
+  {
+    "id": 8,
+    "query": "Turing machine definition undecidability Halting problem",
+    "subject": "Theory of Computation",
+    "expectedKeywords": ["Turing machine", "undecidability", "halting problem"],
+    "sampleCandidates": [
+      { "id": "q801", "text": "Give the formal 7-tuple definition of a Turing Machine and explain Halting Problem undecidability.", "topic": "Turing Machine", "subject": "Theory of Computation" },
+      { "id": "q802", "text": "Explain Post Correspondence Problem (PCP) and show why it is undecidable.", "topic": "Undecidability", "subject": "Theory of Computation" },
+      { "id": "q803", "text": "Design a Pushdown Automata (PDA) for language L = {a^n b^n | n >= 1}.", "topic": "PDA", "subject": "Theory of Computation" },
+      { "id": "q804", "text": "Explain the Chomsky Hierarchy of languages and automata.", "topic": "Chomsky Hierarchy", "subject": "Theory of Computation" }
+    ]
+  },
+  {
+    "id": 9,
+    "query": "pipeline hazards structural data control hazards",
+    "subject": "Computer System Organization",
+    "expectedKeywords": ["pipeline", "hazard", "data hazard", "branch prediction"],
+    "sampleCandidates": [
+      { "id": "q901", "text": "What is instruction pipelining? Explain structural, data, and control hazards and methods to resolve them.", "topic": "Pipelining", "subject": "Computer System Organization" },
+      { "id": "q902", "text": "Explain cache memory mapping techniques: direct, associative, and set-associative.", "topic": "Memory Hierarchy", "subject": "Computer System Organization" },
+      { "id": "q903", "text": "Explain DMA (Direct Memory Access) controller and bus arbitration.", "topic": "I/O Organization", "subject": "Computer System Organization" },
+      { "id": "q904", "text": "Explain Booth's multiplication algorithm for signed numbers with a step-by-step example.", "topic": "Computer Arithmetic", "subject": "Computer System Organization" }
+    ]
+  },
+  {
+    "id": 10,
+    "query": "RSA algorithm public key cryptography encryption",
+    "subject": "Information Security",
+    "expectedKeywords": ["RSA", "cryptography", "public key", "encryption"],
+    "sampleCandidates": [
+      { "id": "q1001", "text": "Explain RSA public key encryption algorithm with key generation, encryption, and decryption steps.", "topic": "Public Key Cryptography", "subject": "Information Security" },
+      { "id": "q1002", "text": "Explain Diffie-Hellman key exchange algorithm and Man-in-the-Middle attack.", "topic": "Key Exchange", "subject": "Information Security" },
+      { "id": "q1003", "text": "Explain AES symmetric encryption round functions and key expansion.", "topic": "Symmetric Encryption", "subject": "Information Security" },
+      { "id": "q1004", "text": "What are digital signatures and how does SHA-256 hashing ensure message integrity?", "topic": "Digital Signatures", "subject": "Information Security" }
+    ]
+  }
+]
+

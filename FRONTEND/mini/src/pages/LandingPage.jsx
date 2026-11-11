@@ -1,13 +1,10 @@
 import React, { useContext } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import './LandingPage.css';
 
 function LandingPage() {
   const { user } = useContext(AuthContext);
-
-  // If user is already logged in, we might want to still show this page, 
-  // but let the "Get Started" button go to dashboard.
 
   return (
     <div className="landing-page">
@@ -15,7 +12,6 @@ function LandingPage() {
       <nav className="landing-nav">
         <Link to="/" className="brand">
           <div className="brand-icon">
-            {/* Using a simple text icon or SVG */}
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent-secondary)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
             </svg>
@@ -24,7 +20,7 @@ function LandingPage() {
         </Link>
 
         <div className="actions">
-          {!user && <Link to="/login" className="btn-staff">Admin Login</Link>}
+          {!user && <Link to="/login" className="btn-staff">Login</Link>}
           {user ? (
             <Link to={user.role === 'admin' ? "/admin" : "/dashboard"} className="btn-start">
               Go to {user.role === 'admin' ? 'Admin Panel' : 'Dashboard'}
@@ -37,10 +33,6 @@ function LandingPage() {
 
       {/* Main Hero Section */}
       <main className="hero-section">
-        <div className="hero-pill">
-          PRO PREPARATION PLATFORM
-        </div>
-
         <h1 className="hero-title">
           THE FUTURE OF
           <span className="gradient-text">PREPARATION.</span>
@@ -60,7 +52,7 @@ function LandingPage() {
           ) : (
             <>
               <Link to="/register" className="btn-hero-primary">GET STARTED</Link>
-              <Link to="/login" className="btn-hero-secondary">STUDENT LOGIN</Link>
+              <Link to="/login" className="btn-hero-secondary">LOGIN</Link>
             </>
           )}
         </div>

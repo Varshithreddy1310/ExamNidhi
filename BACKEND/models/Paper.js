@@ -12,7 +12,16 @@ const paperSchema = new mongoose.Schema({
     uploadedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     contributorName: { type: String }, // Optional field for student contributions
     scholarNumber: { type: String }, // Optional field for student contributions
-    isVerified: { type: Boolean, default: false } // Admin changes this to true
-});
+    isVerified: { type: Boolean, default: false }, // Admin changes this to true
+
+    // AI Preparation fields
+    aiStatus: { type: String, enum: ['idle', 'processing', 'ready', 'failed'], default: 'idle' },
+    aiError: { type: String, default: '' },
+    aiProcessedAt: { type: Date },
+    aiQuestionCount: { type: Number, default: 0 },
+    aiSourceHash: { type: String, default: '' },
+    aiHeartbeatAt: { type: Date },
+    aiMethod: { type: String, enum: ['text', 'vision', ''], default: '' }
+}, { timestamps: true });
 
 module.exports = mongoose.model('Paper', paperSchema);

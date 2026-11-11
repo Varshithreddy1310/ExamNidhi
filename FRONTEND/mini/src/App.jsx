@@ -5,6 +5,8 @@ import Navbar from './components/Navbar';
 import Dashboard from './pages/Dashboard';
 import AdminPanel from './pages/AdminPanel';
 import Contribute from './pages/Contribute';
+import ProgressDashboard from './pages/ProgressDashboard';
+import AskAI from './pages/AskAI';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import LandingPage from './pages/LandingPage';
@@ -46,9 +48,19 @@ function App() {
               <Dashboard />
             </ProtectedRoute>
           } />
+          <Route path="/ask-ai" element={
+            <ProtectedRoute>
+              <AskAI />
+            </ProtectedRoute>
+          } />
           <Route path="/contribute" element={
             <ProtectedRoute>
               <Contribute />
+            </ProtectedRoute>
+          } />
+          <Route path="/progress" element={
+            <ProtectedRoute>
+              <ProgressDashboard />
             </ProtectedRoute>
           } />
           <Route path="/admin" element={
