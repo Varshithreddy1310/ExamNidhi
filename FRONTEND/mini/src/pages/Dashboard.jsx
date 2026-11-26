@@ -57,7 +57,7 @@ function Dashboard() {
     "Sem 2": ["Mathematics II", "Chemistry", "C Programming", "English Communication"],
     "Sem 3": ["Data Structures", "Digital Logic", "Object Oriented Programming", "Discrete Mathematics"],
     "Sem 4": ["Fundamental of Entrepreneurship", "Software Engineering", "Computer System Organization", "Theory of Computation", "Data Communication", "Algorithm Design and Analysis"],
-    "Sem 5": ["Computer Networks", "Software Engineering", "Theory of Computation", "Web Technologies"],
+    "Sem 5": ["Operating Systems", "Data Science", "Data Warehousing & Mining", "Computer Networks", "Statistical Models for Data Interpretation and Analysis", "Artificial Intelligence"],
     "Sem 6": ["Artificial Intelligence", "Compiler Design", "Machine Learning", "Information Security"],
     "Sem 7": ["Cloud Computing", "Internet of Things", "Big Data Analytics", "Data Mining"],
     "Sem 8": ["Blockchain Technology", "Deep Learning", "Cyber Security", "Project Work"]
