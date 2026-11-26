@@ -16,6 +16,7 @@ function Navbar() {
             <Link to="/ask-ai" className="nav-link" style={{ fontWeight: 600, color: 'var(--accent-secondary)' }}>
               Ask AI ✨
             </Link>
+            <Link to="/planner" className="nav-link">Planner</Link>
             <Link to="/progress" className="nav-link">Progress</Link>
             {user.role !== 'admin' && (
               <Link to="/contribute" className="nav-link">Contribute PYQ</Link>

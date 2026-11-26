@@ -481,6 +481,37 @@
   font-size: 1.2rem;
 }
 
+/* Chat Photo Button */
+.chat-photo-btn {
+  background: transparent;
+  border: none;
+  color: var(--accent-secondary, #7b2cbf);
+  cursor: pointer;
+  padding: 0.5rem;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  align-self: flex-end;
+  margin-bottom: 4px;
+}
+
+.chat-photo-btn:hover:not(:disabled) {
+  background: rgba(157, 78, 221, 0.15);
+  color: var(--accent-primary);
+  transform: scale(1.05);
+}
+
+.chat-photo-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.photo-modal {
+  max-width: 720px;
+}
+
 /* Practice Card */
 .practice-card {
   background: rgba(125, 125, 125, 0.08);

@@ -24,7 +24,7 @@ const practiceItemSchema = new mongoose.Schema({
 const messageSchema = new mongoose.Schema({
     role: { type: String, enum: ['user', 'assistant'], required: true },
     content: { type: String, required: true },
-    kind: { type: String, enum: ['chat', 'search', 'similar', 'practice'], default: 'chat' },
+    kind: { type: String, enum: ['chat', 'search', 'similar', 'practice', 'photo'], default: 'chat' },
     notEnoughContext: { type: Boolean, default: false },
     sources: [sourceSchema],
     practice: [practiceItemSchema],

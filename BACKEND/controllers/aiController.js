@@ -6,6 +6,7 @@ const taskQueue = require('../services/taskQueue');
 const retrievalService = require('../services/retrievalService');
 const intelligenceService = require('../services/intelligenceService');
 const aiProvider = require('../services/aiProvider');
+const photoService = require('../services/photoService');
 
 // 1. Admin: Prepare Paper for AI
 exports.preparePaper = async (req, res) => {
@@ -94,7 +95,7 @@ exports.searchPyqs = async (req, res) => {
 // 5. Student & Admin: AI Doubt Chat
 exports.chat = async (req, res) => {
     try {
-        const { chatId, message, filters } = req.body;
+        const { chatId, message, filters, kind } = req.body;
         const userId = req.user.id;
 
         if (!message || typeof message !== 'string' || message.trim().length === 0) {
@@ -251,13 +252,13 @@ Your instructions:
         chat.messages.push({
             role: 'user',
             content: userPrompt,
-            kind: 'chat'
+            kind: kind === 'photo' ? 'photo' : 'chat'
         });
 
         const assistantMsg = {
             role: 'assistant',
             content: generated.answer || 'I could not generate an answer at this time.',
-            kind: 'chat',
+            kind: kind === 'photo' ? 'photo' : 'chat',
             notEnoughContext: Boolean(generated.notEnoughContext),
             sources: verifiedUsedSources
         };
@@ -499,4 +500,65 @@ exports.getFilters = async (req, res) => {
         return res.status(500).json({ error: err.message });
     }
 };
+
+// 13. Student & Admin: Extract question text from photo
+exports.extractPhotoQuestion = async (req, res) => {
+    try {
+        const userId = req.user.id;
+        const maxPerDay = parseInt(process.env.AI_PHOTO_PER_DAY || '5', 10);
+
+        if (!req.file || !req.file.buffer) {
+            return res.status(400).json({ error: 'Please upload an image file.' });
+        }
+
+        const buffer = req.file.buffer;
+        const maxMb = parseInt(process.env.AI_PHOTO_MAX_MB || '4', 10);
+        if (buffer.length > maxMb * 1024 * 1024) {
+            return res.status(400).json({ error: `Image size exceeds the ${maxMb}MB limit.` });
+        }
+
+        // Magic byte verification
+        const detectedMime = photoService.checkMagicBytes(buffer);
+        if (!detectedMime) {
+            return res.status(400).json({
+                error: 'Invalid image format. Only JPEG, PNG, and WebP images are supported.'
+            });
+        }
+
+        // Check cache to absorb double-clicks
+        const cached = photoService.getCachedExtraction(buffer);
+        if (cached) {
+            const remaining = photoService.getRemainingPhotos(userId, maxPerDay);
+            return res.json({ ...cached, remainingPhotosToday: remaining, fromCache: true });
+        }
+
+        // Check and increment daily photo limit
+        const limitCheck = photoService.checkAndIncrementPhotoLimit(userId, maxPerDay);
+        if (!limitCheck.allowed) {
+            return res.status(429).json({
+                error: `Daily photo question limit (${maxPerDay} photos/day) reached. You can still type your question manually in the chat!`
+            });
+        }
+
+        // Extract with vision model
+        const extraction = await aiProvider.extractQuestionFromImage(buffer, detectedMime);
+
+        // Cache result
+        photoService.setCachedExtraction(buffer, extraction);
+
+        return res.json({
+            ...extraction,
+            remainingPhotosToday: limitCheck.remaining
+        });
+    } catch (err) {
+        console.error('extractPhotoQuestion error:', err);
+        const status = err.status === 429 ? 429 : 500;
+        return res.status(status).json({
+            error: err.status === 429
+                ? 'AI is busy on the free plan. Please try again later or type your question.'
+                : (err.message || 'Failed to extract question from photo')
+        });
+    }
+};
+
 

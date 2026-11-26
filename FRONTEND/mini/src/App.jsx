@@ -7,6 +7,7 @@ import AdminPanel from './pages/AdminPanel';
 import Contribute from './pages/Contribute';
 import ProgressDashboard from './pages/ProgressDashboard';
 import AskAI from './pages/AskAI';
+import Planner from './pages/Planner';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import LandingPage from './pages/LandingPage';
@@ -51,6 +52,11 @@ function App() {
           <Route path="/ask-ai" element={
             <ProtectedRoute>
               <AskAI />
+            </ProtectedRoute>
+          } />
+          <Route path="/planner" element={
+            <ProtectedRoute>
+              <Planner />
             </ProtectedRoute>
           } />
           <Route path="/contribute" element={

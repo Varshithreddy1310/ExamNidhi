@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ExamNidhi — Project Enhancement Report</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Merriweather:ital,wght@0,300;0,700;1,300&display=swap');
+
+    :root {
+      --primary: #4338ca;
+      --primary-light: #e0e7ff;
+      --secondary: #0284c7;
+      --dark: #0f172a;
+      --text: #334155;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --bg: #ffffff;
+      --card-bg: #f8fafc;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      color: var(--text);
+      background-color: #f1f5f9;
+      line-height: 1.65;
+      padding: 40px 20px;
+    }
+
+    .report-container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 60px 70px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+      border: 1px solid var(--border);
+    }
+
+    @media print {
+      body {
+        padding: 0;
+        background: #fff;
+      }
+      .report-container {
+        box-shadow: none;
+        border: none;
+        padding: 0;
+        max-width: 100%;
+      }
+      .print-btn {
+        display: none !important;
+      }
+    }
+
+    header {
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 25px;
+      margin-bottom: 35px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .title-area h1 {
+      font-size: 2.2rem;
+      color: var(--dark);
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 6px;
+    }
+
+    .title-area p {
+      font-size: 1.05rem;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .meta-badge {
+      font-size: 0.85rem;
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .print-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 20px;
+      transition: background 0.2s;
+    }
+
+    .print-btn:hover {
+      background: #3730a3;
+    }
+
+    h2 {
+      font-size: 1.45rem;
+      color: var(--dark);
+      margin-top: 35px;
+      margin-bottom: 14px;
+      border-left: 4px solid var(--primary);
+      padding-left: 12px;
+      font-weight: 700;
+    }
+
+    h3 {
+      font-size: 1.15rem;
+      color: var(--dark);
+      margin-top: 20px;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    p {
+      margin-bottom: 14px;
+      font-size: 0.98rem;
+    }
+
+    .highlight-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 22px;
+      margin: 20px 0;
+    }
+
+    .comparison-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      font-size: 0.93rem;
+    }
+
+    .comparison-table th, .comparison-table td {
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      text-align: left;
+    }
+
+    .comparison-table th {
+      background: #f8fafc;
+      color: var(--dark);
+      font-weight: 700;
+    }
+
+    .comparison-table tr:nth-child(even) {
+      background: #fafafa;
+    }
+
+    .badge-before {
+      background: #fee2e2;
+      color: #b91c1c;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .badge-after {
+      background: var(--success-bg);
+      color: var(--success);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .feature-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+    }
+
+    .feature-card h4 {
+      color: var(--primary);
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .steps-list {
+      margin-left: 20px;
+      margin-bottom: 18px;
+    }
+
+    .steps-list li {
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+
+    .api-badge {
+      display: inline-block;
+      font-family: monospace;
+      font-size: 0.82rem;
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-right: 6px;
+    }
+
+    .api-badge.post { background: #dbeafe; color: #1e40af; }
+    .api-badge.get { background: #dcfce7; color: #166534; }
+
+    footer {
+      margin-top: 45px;
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="report-container">
+    <button class="print-btn" onclick="window.print()">
+      🖨️ Print / Save as PDF
+    </button>
+
+    <header>
+      <div class="title-area">
+        <h1>ExamNidhi — Platform Project Report</h1>
+        <p>AI Doubt Assistance & Question Paper Intelligence Upgrade</p>
+      </div>
+      <div class="meta-badge">
+        Academic Project Report<br>
+        Version 2.0
+      </div>
+    </header>
+
+    <h2>1. Introduction & Project Purpose</h2>
+    <p>
+      <strong>ExamNidhi</strong> is a university examination portal built to help engineering students prepare for their semester exams. While the platform previously served as a repository where students manually downloaded Previous Year Question (PYQ) PDFs, students often found it time-consuming to search across multiple years to understand which questions were important or how specific topics were framed in exams.
+    </p>
+    <p>
+      To solve this, we upgraded ExamNidhi with an <strong>AI Doubt Chat and PYQ Intelligence engine</strong>. Students can now ask questions in simple conversational English and receive clear explanations grounded strictly in their own college's real previous year exam papers, complete with direct links to the source question papers.
+    </p>
+
+    <h2>2. Before and After Comparison</h2>
+    <table class="comparison-table">
+      <thead>
+        <tr>
+          <th>Area</th>
+          <th>Before (Baseline)</th>
+          <th>After (Current Update)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Student Experience</strong></td>
+          <td><span class="badge-before">Passive</span> Had to manually download and search through dozens of PDFs.</td>
+          <td><span class="badge-after">Interactive</span> Can ask any doubt and instantly see relevant questions and explanations.</td>
+        </tr>
+        <tr>
+          <td><strong>Question Finding</strong></td>
+          <td>Only by manual browsing: Academic Year &rarr; Branch &rarr; Semester &rarr; Subject.</td>
+          <td><strong>Smart Search:</strong> Understands both keywords (e.g., "2NF") and full concepts (e.g., "explain deadlock prevention").</td>
+        </tr>
+        <tr>
+          <td><strong>Similar Questions</strong></td>
+          <td>Impossible without reading every past exam paper page-by-page.</td>
+          <td><strong>One-Click "Find Similar":</strong> Instantly shows questions asked in other years on the same concept.</td>
+        </tr>
+        <tr>
+          <td><strong>Practice Generation</strong></td>
+          <td>None. Students only had static question papers.</td>
+          <td><strong>Practice Generator:</strong> Creates novel exam-style practice questions with model answers.</td>
+        </tr>
+        <tr>
+          <td><strong>Repeated Topics</strong></td>
+          <td>Students had to guess which topics were repeated.</td>
+          <td><strong>PYQ Intelligence:</strong> Automatically highlights topics and questions that repeated across past exams.</td>
+        </tr>
+        <tr>
+          <td><strong>Login & Portal</strong></td>
+          <td>Confusing separate "Admin Login" and "Student Login" buttons with color contrast issues.</td>
+          <td><strong>Single Unified Login:</strong> One clean, high-contrast login portal for all students and administrators.</td>
+        </tr>
+        <tr>
+          <td><strong>Operating Cost</strong></td>
+          <td>Free hosting (MongoDB, Render, Vercel).</td>
+          <td><strong>100% Free:</strong> Built using Google's free-tier AI with built-in pacing so the project incurs zero cost.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>3. Key Features Explained in Simple Terms</h2>
+
+    <div class="feature-card">
+      <h4>💬 1. Ask AI & Grounded Doubt Chat</h4>
+      <p>
+        A student can type a question such as: <em>"Explain normalization with an example from our DBMS papers."</em>
+        The platform finds the exact questions asked in previous years and writes an educational, easy-to-understand explanation. Most importantly, it tags every concept with a real source card (e.g. <code>[S1] DBMS 2024 Question 3(b)</code>) so the student can click to view the original PDF. The AI is strictly instructed never to fabricate questions or years.
+      </p>
+    </div>
+
+    <div class="feature-card">
+      <h4>🔍 2. Hybrid Smart Search (Keywords + Meaning)</h4>
+      <p>
+        Instead of searching only for exact words, ExamNidhi uses a two-in-one search technique:
+      </p>
+      <ul class="steps-list">
+        <li><strong>Semantic (Meaning) Search:</strong> Converts the student's question into mathematical coordinates (vector embeddings) so the system understands what the student means even if they use different wording.</li>
+        <li><strong>Keyword Search:</strong> Checks exact technical acronyms like "DFA", "TCP", or "3NF".</li>
+        <li><strong>Merge:</strong> The system combines both methods to ensure the best questions rank right at the top.</li>
+      </ul>
+    </div>
+
+    <div class="feature-card">
+      <h4>🎯 3. One-Click Similar Question Finder</h4>
+      <p>
+        Beside every retrieved question, there is a "Find Similar" button. With one click, the system compares the mathematical fingerprint of that question against all past papers and shows how that same topic was asked in previous years—without calling any external AI (saving quota and loading in milliseconds).
+      </p>
+    </div>
+
+    <div class="feature-card">
+      <h4>📝 4. Exam Practice Question Generator</h4>
+      <p>
+        Students preparing for exams can enter any topic (like "CPU Scheduling" or "Automata") and click "Generate Practice Questions". The system reads real past questions from ExamNidhi and generates 5 new, realistic practice questions with model answers.
+      </p>
+    </div>
+
+    <div class="feature-card">
+      <h4>📊 5. PYQ Intelligence & Repeated Question Analysis</h4>
+      <p>
+        ExamNidhi compares past exam papers of the same subject and automatically detects questions that appeared across multiple years (e.g. <em>"Asked in: 2021, 2023, 2025"</em>). It also shows a breakdown of the most frequently asked topics in each subject so students know where to focus their study time.
+      </p>
+    </div>
+
+    <div class="feature-card">
+      <h4>⚙️ 6. Admin "Prepare for AI" Pipeline</h4>
+      <p>
+        When an administrator approves a newly uploaded question paper PDF, they simply click <strong>"Prepare for AI"</strong>. The system automatically reads the PDF, extracts all question numbers, marks, and subparts, generates search fingerprints, and marks it ready. A bulk "Prepare All" button is also provided for one-click onboarding.
+      </p>
+    </div>
+
+    <h2>4. How the Technology Works (Step-by-Step)</h2>
+    <ol class="steps-list">
+      <li><strong>Paper Extraction:</strong> When a paper is processed, the system first tries to read text directly from the PDF on the server. If the PDF is a scanned image, it sends it to Google's vision AI to extract the questions accurately.</li>
+      <li><strong>Deduplication:</strong> Every extracted question is converted into a digital fingerprint (SHA-256 hash). Duplicate questions or re-uploaded papers are detected automatically so no duplicate data is stored.</li>
+      <li><strong>Speed Optimization:</strong> Mathematical fingerprints (embeddings) for all approved questions are stored in memory. When a student asks a doubt, the computer compares the question in less than 5 milliseconds.</li>
+      <li><strong>Anti-Hallucination Guardrail:</strong> Before giving an answer to a student, the server gives the AI a numbered list of sources (<code>[S1]</code>, <code>[S2]</code>). The AI is only allowed to cite those numbers. If it cites a source that does not exist in the database, the server automatically removes it.</li>
+      <li><strong>Cost & Quota Protection:</strong> To ensure the system remains 100% free to run on student hosting (Render & Vercel), a rate-pacer ensures requests never exceed Google's free-tier rate limits.</li>
+    </ol>
+
+    <h2>5. Overview of New APIs (Application Interfaces) Added</h2>
+    <table class="comparison-table">
+      <thead>
+        <tr>
+          <th>Endpoint</th>
+          <th>Who Can Use</th>
+          <th>What It Does (Simple Explanation)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="api-badge post">POST</span> <code>/api/ai/chat</code></td>
+          <td>Students & Admins</td>
+          <td>Receives student's doubt, finds matching questions from past papers, and returns an answer with source links.</td>
+        </tr>
+        <tr>
+          <td><span class="api-badge get">GET</span> <code>/api/ai/chats</code></td>
+          <td>Students & Admins</td>
+          <td>Loads the student's conversation history so they can resume previous study sessions.</td>
+        </tr>
+        <tr>
+          <td><span class="api-badge post">POST</span> <code>/api/ai/similar</code></td>
+          <td>Students & Admins</td>
+          <td>Finds other real exam questions similar to a given question without making any AI call.</td>
+        </tr>
+        <tr>
+          <td><span class="api-badge post">POST</span> <code>/api/ai/practice</code></td>
+          <td>Students & Admins</td>
+          <td>Generates 5 exam-style practice questions with model answers.</td>
+        </tr>
+        <tr>
+          <td><span class="api-badge get">GET</span> <code>/api/ai/insights</code></td>
+          <td>Students & Admins</td>
+          <td>Calculates repeat question patterns and top recurring topics for any subject.</td>
+        </tr>
+        <tr>
+          <td><span class="api-badge get">GET</span> <code>/api/ai/filters</code></td>
+          <td>Students & Admins</td>
+          <td>Provides dropdown lists of subjects, branches, and years that have AI-ready question papers.</td>
+        </tr>
+        <tr>
+          <td><span class="api-badge post">POST</span> <code>/api/ai/papers/:id/process</code></td>
+          <td>Admin Only</td>
+          <td>Reads an approved question paper PDF and indexes its questions for student doubt chat.</td>
+        </tr>
+        <tr>
+          <td><span class="api-badge post">POST</span> <code>/api/ai/papers/process-all</code></td>
+          <td>Admin Only</td>
+          <td>Prepares all unprepared question papers sequentially in the background.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>6. Security and Academic Integrity Measures</h2>
+    <ul class="steps-list">
+      <li><strong>Only Approved Papers Are Used:</strong> Unapproved or student-submitted question papers that are pending review are completely locked out of the AI search. Only verified papers are accessible.</li>
+      <li><strong>No Personal Information Shared:</strong> Student names, passwords, and emails are never sent to external AI services. Only the question text is processed.</li>
+      <li><strong>Privacy Notice Displayed:</strong> A clear notice is displayed to students reminding them that queries are processed on the free tier and not to input personal confidential details.</li>
+      <li><strong>Rate Limiting:</strong> Stricter rate limits are applied to prevent any individual user from overwhelming the service.</li>
+    </ul>
+
+    <h2>7. Summary & Future Scope</h2>
+    <p>
+      The upgraded ExamNidhi platform transforms a static digital library into an intelligent study companion. By combining document retrieval with grounded artificial intelligence, students no longer waste hours searching for relevant questions or deciphering syllabus trends.
+    </p>
+    <p>
+      In future revisions, the platform can be expanded to support voice-based doubt queries, automated generation of flashcards, and syllabus coverage heatmaps.
+    </p>
+
+    <footer>
+      <span>Prepared for: Faculty Review & Examination Committee</span>
+      <span>Platform: ExamNidhi v2.0 (React + Node.js + MongoDB + Google Gemini AI)</span>
+    </footer>
+  </div>
+
+</body>
+</html>
+

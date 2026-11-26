@@ -3,7 +3,8 @@ import axios from 'axios';
 import { AuthContext } from '../context/AuthContext';
 import { 
   Send, Sparkles, Plus, Trash2, BookOpen, ExternalLink, 
-  HelpCircle, BarChart2, Layers, ChevronDown, ChevronUp, AlertTriangle 
+  HelpCircle, BarChart2, Layers, ChevronDown, ChevronUp, AlertTriangle,
+  Camera, CheckCircle, RefreshCw, X
 } from 'lucide-react';
 import './AskAI.css';
 
@@ -119,6 +120,20 @@ export default function AskAI() {
   const [insightsLoading, setInsightsLoading] = useState(false);
 
   const [expandedSources, setExpandedSources] = useState({});
+
+  // Snap-a-Question State
+  const [photoModalOpen, setPhotoModalOpen] = useState(false);
+  const [photoPreview, setPhotoPreview] = useState(null);
+  const [photoFile, setPhotoFile] = useState(null);
+  const [extractingPhoto, setExtractingPhoto] = useState(false);
+  const [extractedQuestionText, setExtractedQuestionText] = useState('');
+  const [photoConfidence, setPhotoConfidence] = useState('');
+  const [photoSubjectGuess, setPhotoSubjectGuess] = useState('');
+  const [photoError, setPhotoError] = useState('');
+  const [photoSearchResults, setPhotoSearchResults] = useState(null);
+  const [photoSearching, setPhotoSearching] = useState(false);
+  const [remainingPhotos, setRemainingPhotos] = useState(null);
+  const fileInputRef = useRef(null);
 
   const messagesEndRef = useRef(null);
 
@@ -276,10 +291,129 @@ export default function AskAI() {
       setShowAnswerMap({});
     } catch (err) {
       console.error('Practice generator failed:', err);
-      alert(err.response?.data?.error || 'Failed to generate practice questions');
+      alert(err.response?.data?.error || err.message || 'Failed to generate practice questions');
     } finally {
       setPracticeLoading(false);
     }
+  };
+
+  // Snap-a-Question Helpers
+  // Downscale image via HTML Canvas before upload (max 1600px longest side, 0.85 jpeg quality)
+  const downscaleImage = (file) => {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxSide = 1600;
+          let { width, height } = img;
+          if (width > maxSide || height > maxSide) {
+            if (width > height) {
+              height = Math.round((height * maxSide) / width);
+              width = maxSide;
+            } else {
+              width = Math.round((width * maxSide) / height);
+              height = maxSide;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          canvas.toBlob((blob) => {
+            resolve(blob || file);
+          }, 'image/jpeg', 0.85);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const handleSelectPhoto = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setPhotoError('');
+    setPhotoSearchResults(null);
+    setExtractedQuestionText('');
+    setPhotoConfidence('');
+    setPhotoSubjectGuess('');
+    setPhotoFile(file);
+
+    // Create local preview URL
+    const previewUrl = URL.createObjectURL(file);
+    setPhotoPreview(previewUrl);
+    setPhotoModalOpen(true);
+
+    // Auto-extract
+    try {
+      setExtractingPhoto(true);
+      const optimizedBlob = await downscaleImage(file);
+      const formData = new FormData();
+      formData.append('photo', optimizedBlob, file.name);
+
+      const res = await axios.post(`${backendUrl}/ai/photo/extract`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+
+      if (res.data.remainingPhotosToday !== undefined) {
+        setRemainingPhotos(res.data.remainingPhotosToday);
+      }
+
+      if (!res.data.isLegible || !res.data.containsQuestion) {
+        setPhotoError('Could not clearly read an exam question from this image. Please upload a clearer photo.');
+      } else {
+        setExtractedQuestionText(res.data.questionText || '');
+        setPhotoConfidence(res.data.confidence || 'medium');
+        if (res.data.subjectGuess) {
+          setPhotoSubjectGuess(res.data.subjectGuess);
+        }
+      }
+    } catch (err) {
+      console.error('Photo extraction error:', err);
+      const msg = err.response?.data?.error || 'Failed to read question from image. Please try again or type manually.';
+      setPhotoError(msg);
+    } finally {
+      setExtractingPhoto(false);
+      // Reset input
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  // Search PYQs with confirmed text
+  const handleSearchConfirmedPhotoText = async () => {
+    if (!extractedQuestionText.trim()) return;
+    try {
+      setPhotoSearching(true);
+      setPhotoError('');
+      const filters = {};
+      if (selectedSubject) filters.subject = selectedSubject;
+      if (selectedBranch) filters.branch = selectedBranch;
+      if (selectedSemester) filters.semester = selectedSemester;
+
+      const res = await axios.post(`${backendUrl}/ai/search`, {
+        query: extractedQuestionText.trim(),
+        filters,
+        limit: 5
+      });
+      setPhotoSearchResults(res.data.results || []);
+    } catch (err) {
+      console.error('Photo PYQ search error:', err);
+      setPhotoError('Search failed. Please try again.');
+    } finally {
+      setPhotoSearching(false);
+    }
+  };
+
+  // Explain this photo question in the main chat
+  const handleExplainPhotoQuestion = () => {
+    if (!extractedQuestionText.trim()) return;
+    const text = extractedQuestionText.trim();
+    setPhotoModalOpen(false);
+    // Send to chat with kind: 'photo'
+    handleSendMessage(`Explain this question from my photo:\n${text}`);
   };
 
   // Load PYQ Intelligence / Insights
@@ -406,11 +540,6 @@ export default function AskAI() {
               {availableFilters.examYears.map(y => <option key={y} value={y}>{y}</option>)}
             </select>
           </div>
-        </div>
-
-        {/* Free Tier Privacy Banner */}
-        <div className="ai-privacy-banner">
-          <span>AI features run on Google Gemini free tier. Answers are grounded in ExamNidhi approved PYQs. Do not enter personal details.</span>
         </div>
 
         {/* Error / Degraded notice banner */}
@@ -573,6 +702,25 @@ export default function AskAI() {
 
         {/* Input Bar */}
         <div className="chat-input-bar">
+          {/* Snap-a-Question Camera/Photo Upload Button */}
+          <input 
+            type="file" 
+            ref={fileInputRef} 
+            accept="image/jpeg,image/png,image/webp" 
+            capture="environment" 
+            style={{ display: 'none' }} 
+            onChange={handleSelectPhoto} 
+          />
+          <button 
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="chat-photo-btn"
+            title="Snap a Question (Upload photo)"
+            disabled={loading || extractingPhoto}
+          >
+            <Camera size={19} />
+          </button>
+
           <textarea
             value={inputMessage}
             onChange={e => setInputMessage(e.target.value)}
@@ -757,6 +905,147 @@ export default function AskAI() {
                     </p>
                   )}
                 </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Snap-a-Question Confirmation & PYQ Results */}
+      {photoModalOpen && (
+        <div className="ai-modal-overlay" onClick={() => setPhotoModalOpen(false)}>
+          <div className="ai-modal-content photo-modal" onClick={e => e.stopPropagation()}>
+            <div className="ai-modal-header">
+              <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Camera size={20} style={{ color: 'var(--accent-primary)' }} />
+                Snap-a-Question (Photo PYQ Search)
+              </h3>
+              <button className="close-modal-btn" onClick={() => setPhotoModalOpen(false)}>✕</button>
+            </div>
+
+            {/* Privacy notice */}
+
+            {/* Photo Preview & Extraction State */}
+            <div style={{ display: 'grid', gridTemplateColumns: photoPreview ? '140px 1fr' : '1fr', gap: '1rem', marginBottom: '1rem' }}>
+              {photoPreview && (
+                <div style={{ borderRadius: '8px', overflow: 'hidden', border: '1px solid var(--border-color)', height: '140px', background: '#000' }}>
+                  <img src={photoPreview} alt="Preview" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+                </div>
+              )}
+
+              <div>
+                {extractingPhoto ? (
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', gap: '10px' }}>
+                    <RefreshCw size={24} className="spinning-icon" style={{ color: 'var(--accent-primary)' }} />
+                    <span style={{ fontSize: '0.9rem', color: 'var(--text-primary)' }}>Reading question from photo with AI...</span>
+                  </div>
+                ) : photoError ? (
+                  <div style={{ padding: '0.8rem', background: 'rgba(220, 53, 69, 0.1)', border: '1px solid var(--danger-color)', borderRadius: '8px', color: 'var(--danger-color)', fontSize: '0.85rem' }}>
+                    <p style={{ margin: 0 }}>{photoError}</p>
+                    <button 
+                      onClick={() => fileInputRef.current?.click()} 
+                      style={{ marginTop: '8px', background: 'var(--danger-color)', color: '#fff', border: 'none', padding: '4px 10px', borderRadius: '4px', cursor: 'pointer', fontSize: '0.8rem' }}
+                    >
+                      Try Another Photo
+                    </button>
+                  </div>
+                ) : (
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: '6px', color: 'var(--text-primary)' }}>
+                      Check the text before searching (you can edit any reading errors):
+                    </label>
+                    <textarea 
+                      value={extractedQuestionText}
+                      onChange={e => setExtractedQuestionText(e.target.value)}
+                      rows={5}
+                      style={{
+                        width: '100%',
+                        padding: '0.6rem',
+                        borderRadius: '6px',
+                        background: 'var(--input-bg, rgba(255,255,255,0.05))',
+                        color: 'var(--text-primary)',
+                        border: '1px solid var(--border-color)',
+                        fontSize: '0.9rem',
+                        fontFamily: 'inherit',
+                        resize: 'vertical'
+                      }}
+                      placeholder="Extracted question text will appear here..."
+                    />
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '4px' }}>
+                      <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+                        {photoConfidence && `AI Read Confidence: ${photoConfidence.toUpperCase()}`}
+                        {photoSubjectGuess && ` · Subject: ${photoSubjectGuess}`}
+                      </span>
+                      <button 
+                        onClick={() => fileInputRef.current?.click()} 
+                        style={{ background: 'transparent', border: 'none', color: 'var(--accent-secondary)', fontSize: '0.75rem', cursor: 'pointer' }}
+                      >
+                        Retake Photo
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Action Buttons */}
+            {!extractingPhoto && extractedQuestionText.trim() && (
+              <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end', marginBottom: '1rem' }}>
+                <button 
+                  onClick={handleSearchConfirmedPhotoText}
+                  disabled={photoSearching}
+                  className="header-action-btn"
+                  style={{ background: 'var(--card-bg)', border: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', gap: '6px' }}
+                >
+                  {photoSearching ? <RefreshCw size={14} className="spinning-icon" /> : <Layers size={14} />}
+                  Search Approved PYQs
+                </button>
+                <button 
+                  onClick={handleExplainPhotoQuestion}
+                  className="header-action-btn"
+                  style={{ background: 'var(--accent-primary)', color: '#fff', border: 'none', display: 'flex', alignItems: 'center', gap: '6px' }}
+                >
+                  <Sparkles size={14} /> Explain This Question
+                </button>
+              </div>
+            )}
+
+            {/* Search Results in Modal */}
+            {photoSearchResults && (
+              <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '1rem' }}>
+                <h4 style={{ margin: '0 0 0.8rem 0', fontSize: '0.95rem' }}>
+                  Matching Approved PYQs ({photoSearchResults.length} found):
+                </h4>
+                {photoSearchResults.length === 0 ? (
+                  <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                    No matching approved questions found in the selected filters. You can still click &quot;Explain This Question&quot; to get an academic explanation!
+                  </p>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem', maxHeight: '250px', overflowY: 'auto' }}>
+                    {photoSearchResults.map((src, sIdx) => (
+                      <div key={sIdx} className="source-card">
+                        <div className="source-meta-row">
+                          <span className="source-badges">
+                            <strong>{src.subject}</strong> | Year: {src.examYear} {src.questionNumber ? `| Q: ${src.questionNumber}` : ''}
+                          </span>
+                        </div>
+                        <p style={{ margin: '6px 0', fontSize: '0.85rem' }}>{src.questionText}</p>
+                        <div className="source-actions">
+                          {src.sourceFileUrl && (
+                            <a 
+                              href={src.sourceFileUrl.startsWith('http') ? src.sourceFileUrl : `${backendUrl.replace('/api', '')}/${src.sourceFileUrl.replace(/\\/g, '/')}`} 
+                              target="_blank" 
+                              rel="noopener noreferrer"
+                              className="source-action-link"
+                            >
+                              <ExternalLink size={12} /> View PDF
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
           </div>

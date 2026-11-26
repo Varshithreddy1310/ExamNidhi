@@ -1,7 +1,14 @@
 const express = require('express');
 const router = express.Router();
+const multer = require('multer');
 const rateLimit = require('express-rate-limit');
 const { protect, authorize } = require('../middleware/authMiddleware');
+
+// Multer memory storage for photo extraction (never written to disk or Cloudinary)
+const uploadMemory = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 4 * 1024 * 1024 } // 4 MB limit
+});
 
 const {
     preparePaper,
@@ -15,7 +22,8 @@ const {
     similarQuestions,
     generatePractice,
     getInsights,
-    getFilters
+    getFilters,
+    extractPhotoQuestion
 } = require('../controllers/aiController');
 
 // Per-user Rate limiters keyed by user ID
@@ -66,5 +74,8 @@ router.post('/similar', protect, authorize('student', 'admin'), searchLimiter, s
 router.post('/practice', protect, authorize('student', 'admin'), practiceLimiter, generatePractice);
 router.get('/insights', protect, authorize('student', 'admin'), getInsights);
 router.get('/filters', protect, authorize('student', 'admin'), getFilters);
+
+// Photo question extraction
+router.post('/photo/extract', protect, authorize('student', 'admin'), searchLimiter, uploadMemory.single('photo'), extractPhotoQuestion);
 
 module.exports = router;

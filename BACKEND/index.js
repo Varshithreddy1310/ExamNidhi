@@ -11,6 +11,7 @@ require('dotenv').config();
 const authRoutes = require('./routes/authRoutes');
 const paperRoutes = require('./routes/paperRoutes');
 const aiRoutes = require('./routes/aiRoutes');
+const plannerRoutes = require('./routes/plannerRoutes');
 
 const app = express();
 
@@ -51,6 +52,7 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.use('/api/auth', authRoutes);
 app.use('/api/papers', paperRoutes);
 app.use('/api/ai', aiRoutes);
+app.use('/api/planner', plannerRoutes);
 
 // 5. Database Connection
 mongoose.connect(process.env.MONGO_URI)
