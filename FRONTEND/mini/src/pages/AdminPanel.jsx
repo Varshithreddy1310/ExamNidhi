@@ -163,8 +163,9 @@ function AdminPanel() {
       setAcademicYear('1st Year'); setBranch('Computer Science'); setSemester('Sem 1');
       fetchPapers();
     } catch (error) {
-      console.error(error);
-      alert('Upload failed');
+      console.error('Upload error:', error);
+      const serverMsg = error.response?.data?.error || error.message || 'Upload failed';
+      alert(`Upload failed: ${serverMsg}`);
     }
   };
 

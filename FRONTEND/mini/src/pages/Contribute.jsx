@@ -108,7 +108,8 @@ function Contribute() {
       // Optional: don't reset name and contact because they are read-only
     } catch (error) {
       console.error(error);
-      alert('Upload failed. Please try again.');
+      const serverMsg = error.response?.data?.error || error.message || 'Upload failed.';
+      alert(`Upload failed: ${serverMsg}`);
     } finally {
       setLoading(false);
     }
